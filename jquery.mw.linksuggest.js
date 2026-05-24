@@ -291,9 +291,9 @@
 					return callback( [] );
 				}
 
-				// The rest of this function is quite similar to mw.widgets.TitleWidget.prototype.getOptionsFromData
+				// The rest of this function is quite similar to mw.widgets.TitleWidget.prototype.getOptionsFromData	
 				let i, len, index, suggestionPage, redirect, redirects,
-					titles = [],
+					suggestions = [],
 					redirectsTo = {},
 					pageIndexes = {};
 
@@ -307,30 +307,55 @@
 
 				for ( index in data.query.pages ) {
 					suggestionPage = data.query.pages[ index ];
-					pageIndexes[ suggestionPage.title ] = suggestionPage.index;
-					titles.push( suggestionPage.title );
 
-					redirects = Object.prototype.hasOwnProperty.call( redirectsTo, suggestionPage.title ) ? redirectsTo[ suggestionPage.title ] : [];
+					suggestions.push( {
+						label: suggestionPage.title,
+						insertTitle: suggestionPage.title,
+						sortIndex: suggestionPage.index
+					} );
+
+					redirects = Object.prototype.hasOwnProperty.call(
+						redirectsTo,
+						suggestionPage.title
+					) ? redirectsTo[ suggestionPage.title ] : [];
+
 					for ( i = 0, len = redirects.length; i < len; i++ ) {
-						pageIndexes[ redirects[ i ] ] = suggestionPage.index + 0.5;
-						titles.push( redirects[ i ] );
+						suggestions.push( {
+							label: redirects[ i ] + ' → ' + suggestionPage.title,
+							insertTitle: suggestionPage.title,
+							sortIndex: suggestionPage.index + 0.5
+						} );
 					}
 				}
 
-				titles.sort( ( a, b ) => pageIndexes[ a ] - pageIndexes[ b ] );
+				suggestions.sort( ( a, b ) => a.sortIndex - b.sortIndex );
 
-				callback( thisArg._formatResponse( titles, format, stripPrefix ) );
+				callback(
+					thisArg._formatResponse(
+						suggestions,
+						format,
+						stripPrefix
+					)
+				);
+
+
 			};
 		},
 		_formatResponse: function ( data, format, stripPrefix ) {
-			return $.map( data, ( n ) => {
+			return $.map( data, ( item ) => {
+				let insertTitle = item.insertTitle;
+
 				if ( stripPrefix ) {
-					const pos = n.indexOf( ':' );
+					const pos = insertTitle.indexOf( ':' );
 					if ( pos !== -1 ) {
-						n = n.slice( pos + 1 );
+						insertTitle = insertTitle.slice( pos + 1 );
 					}
 				}
-				return { label: n, value: format.replace( '$1', n ) };
+
+				return {
+					label: item.label,
+					value: format.replace( '$1', insertTitle )
+				};
 			} );
 		},
 		_updateValue: function ( oItem ) {
