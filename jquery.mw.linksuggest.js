@@ -327,8 +327,8 @@
 						} );
 					}
 				}
-
-				suggestions.sort( ( a, b ) => a.sortIndex - b.sortIndex );
+			
+				suggestions.sort( ( a, b ) => Number( a.sortIndex ) - Number( b.sortIndex ) );
 
 				callback(
 					thisArg._formatResponse(
